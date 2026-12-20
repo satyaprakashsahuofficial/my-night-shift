@@ -1,7 +1,7 @@
 {
-  "id": "my-night-shift-workflow",
-  "name": "My Night Shift Workflow",
-  "description": "Build a reliable local agent for My Night Shift.",
+  "id": "aidex-workflow",
+  "name": "Aidex Assistant Workflow",
+  "description": "Workflow for Aidex parsing profile, evaluating government scholarships, grants, fee waivers, and financial assistance schemes, generating document checklists, creating application plans, and requesting approval for submissions.",
   "entryNodeIds": [
     "input"
   ],
@@ -11,7 +11,7 @@
       "id": "input",
       "kind": "input",
       "label": "User input",
-      "description": "Initial request or multimodal turn.",
+      "description": "Initial request or user situation in English, Hindi, or Hinglish.",
       "config": {
         "inputSchema": {
           "type": "object",
@@ -19,7 +19,7 @@
             "request": {
               "type": "string",
               "title": "Request",
-              "description": "The request or question for the starter workflow."
+              "description": "The user situation or scholarship query."
             }
           },
           "required": [
@@ -31,201 +31,48 @@
     {
       "id": "agent",
       "kind": "agent",
-      "label": "My Night Shift",
-      "description": "Build a reliable local agent for My Night Shift.",
+      "label": "Aidex",
+      "description": "Aidex scholarship and financial assistance navigator.",
       "config": {
         "agent": {
-          "id": "my-night-shift",
-          "name": "My Night Shift",
-          "instructions": "Operate as Reliable Local My Night Shift Agent. User goal: Build a reliable local agent for My Night Shift. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-          "model": "echo",
-          "description": "Build a reliable local agent for My Night Shift.",
-          "modalities": [
-            "text"
-          ],
-          "memory": {
-            "enabled": true,
-            "scopes": [
-              "agent",
-              "workspace"
-            ],
-            "kinds": [
-              "semantic",
-              "procedural",
-              "episodic"
-            ],
-            "topK": 8,
-            "contextBudget": 1200,
-            "writeUserMessages": true,
-            "writeAssistantMessages": true,
-            "tags": [
-              "enterprise",
-              "governed"
-            ]
-          },
-          "learning": {
-            "mode": "supervised",
-            "minConfidence": 0.78,
-            "promoteAfter": 3,
-            "scopes": [
-              "agent",
-              "workspace"
-            ],
-            "reviewRequiredFor": [
-              "safety",
-              "procedure",
-              "external-action"
-            ]
-          },
-          "sandbox": {
-            "mode": "local",
-            "root": ".omega/workspace",
-            "network": "none",
-            "timeoutMs": 60000,
-            "inheritEnv": false,
-            "commandAllowlist": [
-              "node",
-              "python3"
-            ]
-          },
-          "guardrails": [
-            {
-              "id": "no-secrets",
-              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
-              "severity": "block",
-              "builtin": "secrets"
-            },
-            {
-              "id": "approval-for-external-actions",
-              "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-              "severity": "warn"
-            }
-          ],
-          "metadata": {
-            "omegaBuilderBrief": {
-              "source": "brief-compiler",
-              "brief": "Build a reliable local agent for My Night Shift.",
-              "category": "enterprise",
-              "signals": [
-                "governed"
-              ],
-              "tools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ],
-              "skills": [
-                "approval-aware-execution"
-              ],
-              "handoffs": [
-                "human-reviewer"
-              ],
-              "recommendedTools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ],
-              "recommendedSkills": [
-                "approval-aware-execution"
-              ],
-              "recommendedHandoffs": [
-                "human-reviewer"
-              ],
-              "guardrails": [
-                "no-secrets",
-                "approval-for-external-actions"
-              ]
-            },
-            "omegaInit": {
-              "source": "omega init",
-              "brief": "Build a reliable local agent for My Night Shift.",
-              "generatedAt": "2026-12-20T16:40:57.052Z",
-              "sandboxMode": "local"
-            },
-            "omegaSchemaVersion": "2026-05-25",
-            "omegaSchemaArtifactKind": "agent_spec"
-          },
+          "id": "aidex",
+          "name": "Aidex",
+          "instructions": "Operate as Aidex, an AI agent helping Indian college students and citizens discover government scholarships and financial assistance schemes they may qualify for.",
+          "model": "gemini:gemini-3.5-flash-lite",
+          "description": "Aidex scholarship navigator.",
           "tools": [
-            "approval_request",
-            "search_docs",
-            "create_ticket"
+            "parse_user_profile",
+            "evaluate_scholarship_eligibility",
+            "generate_document_checklist",
+            "create_application_plan",
+            "approval_request"
           ],
           "skills": [
+            "scholarship-eligibility-evaluation",
+            "document-checklist-generator",
             "approval-aware-execution"
-          ],
-          "handoffs": [
-            "human-reviewer"
           ]
         }
       }
     },
     {
-      "id": "approval",
-      "kind": "approval",
-      "label": "Policy approval",
-      "description": "Human or policy gate before final output reaches production.",
-      "config": {
-        "approvalId": "policy-approval",
-        "reason": "Review the draft before external action or publication.",
-        "required": true
-      }
-    },
-    {
       "id": "final",
       "kind": "output",
-      "label": "Final output",
-      "description": "Stable workflow result returned to callers.",
-      "config": {
-        "inputFrom": "nodes.agent"
-      }
+      "label": "Final Output",
+      "description": "Structured eligibility, document checklist, application plan, and approval prompt.",
+      "config": {}
     }
   ],
   "edges": [
     {
-      "id": "input-agent",
+      "id": "edge-input-agent",
       "source": "input",
-      "target": "agent",
-      "kind": "next"
+      "target": "agent"
     },
     {
-      "id": "agent-approval",
+      "id": "edge-agent-final",
       "source": "agent",
-      "target": "approval",
-      "kind": "next"
-    },
-    {
-      "id": "approval-final",
-      "source": "approval",
-      "target": "final",
-      "kind": "next"
+      "target": "final"
     }
-  ],
-  "metadata": {
-    "source": "omega-init",
-    "agentId": "my-night-shift",
-    "modalities": [
-      "text"
-    ],
-    "tools": [],
-    "skills": [],
-    "handoffs": [],
-    "briefSignals": [
-      "governed"
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "request": {
-          "type": "string",
-          "title": "Request",
-          "description": "The request or question for the starter workflow."
-        }
-      },
-      "required": [
-        "request"
-      ]
-    },
-    "omegaSchemaVersion": "2026-05-25",
-    "omegaSchemaArtifactKind": "workflow"
-  }
+  ]
 }

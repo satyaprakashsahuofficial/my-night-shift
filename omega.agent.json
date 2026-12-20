@@ -1,18 +1,22 @@
 {
-  "id": "my-night-shift",
-  "name": "My Night Shift",
-  "instructions": "Operate as Reliable Local My Night Shift Agent. User goal: Build a reliable local agent for My Night Shift. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-  "model": "echo",
-  "description": "Build a reliable local agent for My Night Shift.",
+  "id": "aidex",
+  "name": "Aidex",
+  "instructions": "Operate as Aidex, an AI agent helping Indian college students and citizens discover government scholarships and financial assistance schemes they may qualify for. Given a user's situation in English, Hindi, or Hinglish, Aidex must: (1) parse their profile and constraints (caste, income, gender, state, course, category, disablity status), (2) evaluate eligibility against structured criteria and mark confidence with official source links (National Scholarship Portal, state portals, etc.), (3) generate a personalized document checklist, (4) produce a deadline-aware application preparation plan, and (5) explicitly ask for user approval before any consequential action (such as submitting or exporting data).",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "description": "Aidex: Indian Government Scholarship & Financial Assistance Navigator for students and citizens.",
   "modalities": [
     "text"
   ],
   "tools": [
-    "approval_request",
-    "search_docs",
-    "create_ticket"
+    "parse_user_profile",
+    "evaluate_scholarship_eligibility",
+    "generate_document_checklist",
+    "create_application_plan",
+    "approval_request"
   ],
   "skills": [
+    "scholarship-eligibility-evaluation",
+    "document-checklist-generator",
     "approval-aware-execution"
   ],
   "handoffs": [
@@ -21,7 +25,7 @@
   "handoffPolicies": [
     {
       "toAgentId": "human-reviewer",
-      "purpose": "Route work to a peer when the current agent reaches that specialty boundary.",
+      "purpose": "Route work to a peer when verification of official scholarship criteria or high-value financial assistance requires human review.",
       "trustLevel": "review_required",
       "requireApproval": true,
       "budget": {
@@ -52,7 +56,8 @@
     "writeUserMessages": true,
     "writeAssistantMessages": true,
     "tags": [
-      "enterprise",
+      "scholarships",
+      "india",
       "governed"
     ]
   },
@@ -79,205 +84,31 @@
     },
     {
       "id": "approval-for-external-actions",
-      "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
+      "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive scholarship submissions.",
       "severity": "warn"
     }
   ],
   "metadata": {
     "omegaBuilderBrief": {
       "source": "brief-compiler",
-      "brief": "Build a reliable local agent for My Night Shift.",
+      "brief": "Build Aidex, an AI agent in this repo that helps Indian college students and citizens discover government scholarships and financial assistance schemes they may qualify for.",
       "category": "enterprise",
       "signals": [
-        "governed"
+        "governed",
+        "multilingual"
       ],
       "tools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
+        "parse_user_profile",
+        "evaluate_scholarship_eligibility",
+        "generate_document_checklist",
+        "create_application_plan",
+        "approval_request"
       ],
       "skills": [
+        "scholarship-eligibility-evaluation",
+        "document-checklist-generator",
         "approval-aware-execution"
-      ],
-      "handoffs": [
-        "human-reviewer"
-      ],
-      "recommendedTools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
-      ],
-      "recommendedSkills": [
-        "approval-aware-execution"
-      ],
-      "recommendedHandoffs": [
-        "human-reviewer"
-      ],
-      "guardrails": [
-        "no-secrets",
-        "approval-for-external-actions"
-      ]
-    },
-    "omegaInit": {
-      "source": "omega init",
-      "brief": "Build a reliable local agent for My Night Shift.",
-      "generatedAt": "2026-12-20T16:40:57.052Z",
-      "sandboxMode": "local"
-    },
-    "omegaSchemaVersion": "2026-05-25",
-    "omegaSchemaArtifactKind": "agent_spec",
-    "omegaBlueprint": {
-      "id": "my-night-shift-blueprint",
-      "name": "My Night Shift Blueprint",
-      "entryNodeId": "agent",
-      "releaseGates": [
-        {
-          "nodeId": "eval_gate",
-          "kind": "eval",
-          "id": "quality-gate",
-          "required": true,
-          "command": "omega eval --spec omega.agent.json --suite examples/omega.eval.json"
-        },
-        {
-          "nodeId": "simulation_gate",
-          "kind": "simulation",
-          "id": "conversation-gate",
-          "required": true,
-          "command": "omega simulate --spec omega.agent.json --scenario examples/omega.simulation.json"
-        },
-        {
-          "nodeId": "optimization_gate",
-          "kind": "optimization",
-          "id": "safe-optimizer",
-          "required": true,
-          "command": "omega optimize --plan examples/omega.optimize.json"
-        }
-      ],
-      "modules": [
-        {
-          "nodeId": "agent",
-          "kind": "agent",
-          "label": "My Night Shift",
-          "status": "compiled",
-          "detail": "Build a reliable local agent for My Night Shift."
-        },
-        {
-          "nodeId": "model",
-          "kind": "model",
-          "label": "echo",
-          "status": "compiled",
-          "detail": "echo with text modalities"
-        },
-        {
-          "nodeId": "tool_approval_request",
-          "kind": "tool",
-          "label": "approval_request",
-          "status": "compiled",
-          "detail": "approval_request"
-        },
-        {
-          "nodeId": "tool_search_docs",
-          "kind": "tool",
-          "label": "search_docs",
-          "status": "compiled",
-          "detail": "search_docs"
-        },
-        {
-          "nodeId": "tool_create_ticket",
-          "kind": "tool",
-          "label": "create_ticket",
-          "status": "compiled",
-          "detail": "create_ticket"
-        },
-        {
-          "nodeId": "skill_approval_aware_execution",
-          "kind": "skill",
-          "label": "approval-aware-execution",
-          "status": "compiled",
-          "detail": "approval-aware-execution"
-        },
-        {
-          "nodeId": "handoff_human_reviewer",
-          "kind": "handoff",
-          "label": "human-reviewer",
-          "status": "compiled",
-          "detail": "human-reviewer route; review_required; 120000ms budget"
-        },
-        {
-          "nodeId": "memory",
-          "kind": "memory",
-          "label": "Memory",
-          "status": "compiled",
-          "detail": "enabled across agent, workspace"
-        },
-        {
-          "nodeId": "learning",
-          "kind": "learning",
-          "label": "Learning",
-          "status": "compiled",
-          "detail": "mode supervised"
-        },
-        {
-          "nodeId": "sandbox",
-          "kind": "sandbox",
-          "label": "Sandbox",
-          "status": "compiled",
-          "detail": "mode local"
-        },
-        {
-          "nodeId": "guardrail_no_secrets",
-          "kind": "guardrail",
-          "label": "no-secrets",
-          "status": "compiled",
-          "detail": "Never reveal credentials, raw tokens, private keys, or hidden system data."
-        },
-        {
-          "nodeId": "guardrail_approval_for_external_actions",
-          "kind": "guardrail",
-          "label": "approval-for-external-actions",
-          "status": "compiled",
-          "detail": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes."
-        },
-        {
-          "nodeId": "eval_gate",
-          "kind": "eval",
-          "label": "Eval gate",
-          "status": "compiled",
-          "detail": "required release gate"
-        },
-        {
-          "nodeId": "simulation_gate",
-          "kind": "simulation",
-          "label": "Simulation gate",
-          "status": "compiled",
-          "detail": "required release gate"
-        },
-        {
-          "nodeId": "optimization_gate",
-          "kind": "optimization",
-          "label": "Optimization gate",
-          "status": "compiled",
-          "detail": "required release gate"
-        },
-        {
-          "nodeId": "deployment",
-          "kind": "deployment",
-          "label": "Deployment",
-          "status": "ignored",
-          "detail": "CLI, API worker, container, or embedded SDK target"
-        }
       ]
     }
-  },
-  "sandbox": {
-    "mode": "local",
-    "root": ".omega/workspace",
-    "network": "none",
-    "timeoutMs": 60000,
-    "inheritEnv": false,
-    "commandAllowlist": [
-      "node",
-      "python3"
-    ]
   }
 }

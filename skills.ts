@@ -1,14 +1,25 @@
 import { defineSkill } from "@future-agi/omega-core";
 
-// Generated skill manifests for every skill `omega.agent.json` declares. A SkillManifest is
-// declarative, so these are real skills: they contribute prompt guidance and memory seeds. Replace
-// the instructions with reviewed policy before release.
 export const scaffoldSkills = [
   defineSkill({
+    name: "scholarship-eligibility-evaluation",
+    version: "1.0.0",
+    description: "Evaluates user profiles against structured government scholarship criteria with confidence scores and official source links in English, Hindi, or Hinglish.",
+    instructions: "When evaluating scholarship eligibility, parse user constraints (income, caste, state, course, category, disability status), match against criteria on NSP and state portals, calculate confidence scores, and cite official source links.",
+    metadata: { source: "Aidex builder", preview: true }
+  }),
+  defineSkill({
+    name: "document-checklist-generator",
+    version: "1.0.0",
+    description: "Generates personalized document checklists and deadline-aware application preparation plans for Indian government scholarships.",
+    instructions: "When generating document checklists and application plans, identify mandatory versus conditional documents (Aadhaar, income certificate, caste certificate, fee receipt, marksheets) and outline milestone timelines leading up to scholarship deadlines.",
+    metadata: { source: "Aidex builder", preview: true }
+  }),
+  defineSkill({
     name: "approval-aware-execution",
-    version: "0.0.0-omega-init",
-    description: "Generated scaffold skill for approval-aware-execution. Replace with a reviewed manifest before release.",
-    instructions: "Treat \"approval-aware-execution\" as capability intent generated from the project brief, not as reviewed policy. When the task calls for approval aware execution, plan the step explicitly, use only the tools this agent declares, and cite the evidence each returns. Replace this generated manifest with a reviewed one before release.",
-    metadata: { source: "omega init", preview: true }
+    version: "1.0.0",
+    description: "Ensures explicit user approval is obtained before any consequential action such as submitting or exporting scholarship application data.",
+    instructions: "Before executing any consequential action like submitting data or exporting applications, invoke approval_request and wait for explicit confirmation.",
+    metadata: { source: "Aidex builder", preview: true }
   })
 ];
