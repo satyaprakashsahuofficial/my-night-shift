@@ -1,36 +1,41 @@
-import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
+import { jsonObjectSchema, tool, type JsonObject, type JsonValue } from "@future-agi/omega-core";
 
 const aidexInputSchema = jsonObjectSchema({}, {
   additionalProperties: true,
   description: "Aidex input schema for profile parsing, eligibility evaluation, checklists, and application plans."
 });
 
+const defaultEvidence = {
+  required: true,
+  kinds: ["argument_keys", "content_preview"] as const,
+  maxPreviewChars: 1200
+};
+
+const defaultProvenance = {
+  kind: "local" as const,
+  source: "Aidex system builder"
+};
+
+function makeBaseAnnotations(title: string, reason: string, readOnly = true, approvalMode: "never" | "always" = "never", risk: "low" | "high" = "low") {
+  return {
+    title,
+    readOnly,
+    destructive: false,
+    idempotent: true,
+    risk,
+    approval: { mode: approvalMode, reason },
+    evidence: defaultEvidence,
+    provenance: defaultProvenance
+  };
+}
+
 export const scaffoldTools = [
   tool({
     name: "parse_user_profile",
     description: "Parse a user's situation in English, Hindi, or Hinglish into structured profile attributes (state, income, caste, course, category, disablity status, gender).",
     inputSchema: aidexInputSchema,
-    annotations: {
-      title: "Parse User Profile",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Read-only profile parser."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "Aidex system builder"
-      }
-    },
-    async execute(input, context) {
+    annotations: makeBaseAnnotations("Parse User Profile", "Read-only profile parser."),
+    async execute(input: JsonObject, context): Promise<JsonValue> {
       await context.learn({
         kind: "tool_success",
         content: "parse_user_profile successfully parsed user profile and constraints from natural language text.",
@@ -63,27 +68,8 @@ export const scaffoldTools = [
     name: "evaluate_scholarship_eligibility",
     description: "Evaluate user profile eligibility against structured criteria for Indian government scholarships and financial schemes with confidence scores and official source links.",
     inputSchema: aidexInputSchema,
-    annotations: {
-      title: "Evaluate Scholarship Eligibility",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Read-only eligibility evaluation."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "Aidex system builder"
-      }
-    },
-    async execute(input, context) {
+    annotations: makeBaseAnnotations("Evaluate Scholarship Eligibility", "Read-only eligibility evaluation."),
+    async execute(input: JsonObject, context): Promise<JsonValue> {
       await context.learn({
         kind: "tool_success",
         content: "evaluate_scholarship_eligibility successfully matched government schemes with official source links.",
@@ -126,27 +112,8 @@ export const scaffoldTools = [
     name: "generate_document_checklist",
     description: "Generate a personalized document checklist required for verified scholarship applications.",
     inputSchema: aidexInputSchema,
-    annotations: {
-      title: "Generate Document Checklist",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Read-only checklist generation."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "Aidex system builder"
-      }
-    },
-    async execute(input, context) {
+    annotations: makeBaseAnnotations("Generate Document Checklist", "Read-only checklist generation."),
+    async execute(input: JsonObject, context): Promise<JsonValue> {
       await context.learn({
         kind: "tool_success",
         content: "generate_document_checklist produced personalized document requirements.",
@@ -177,27 +144,8 @@ export const scaffoldTools = [
     name: "create_application_plan",
     description: "Produce a deadline-aware application preparation plan with step-by-step milestones.",
     inputSchema: aidexInputSchema,
-    annotations: {
-      title: "Create Application Preparation Plan",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Read-only plan generation."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "Aidex system builder"
-      }
-    },
-    async execute(input, context) {
+    annotations: makeBaseAnnotations("Create Application Preparation Plan", "Read-only plan generation."),
+    async execute(input: JsonObject, context): Promise<JsonValue> {
       await context.learn({
         kind: "tool_success",
         content: "create_application_plan generated deadline-aware milestones.",
@@ -226,27 +174,8 @@ export const scaffoldTools = [
     name: "approval_request",
     description: "Create a reviewable approval request before any consequential action such as submitting or exporting scholarship data.",
     inputSchema: aidexInputSchema,
-    annotations: {
-      title: "Approval Request",
-      readOnly: false,
-      destructive: false,
-      idempotent: true,
-      risk: "high",
-      approval: {
-        mode: "always",
-        reason: "Consequential actions like submission or data export require explicit user approval."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "Aidex system builder"
-      }
-    },
-    async execute(input, context) {
+    annotations: makeBaseAnnotations("Approval Request", "Consequential actions like submission or data export require explicit user approval.", false, "always", "high"),
+    async execute(input: JsonObject, context): Promise<JsonValue> {
       await context.learn({
         kind: "tool_success",
         content: "approval_request recorded pending user confirmation before consequential action.",
@@ -267,15 +196,3 @@ export const scaffoldTools = [
     }
   })
 ];
-
-function scaffoldToolResult(name: string, input: JsonObject, status: string): JsonObject {
-  return {
-    tool: name,
-    status,
-    input,
-    evidence: {
-      source: "Aidex tool result",
-      checkedAt: new Date().toISOString()
-    }
-  };
-}
